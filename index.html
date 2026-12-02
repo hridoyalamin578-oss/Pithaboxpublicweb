@@ -163,7 +163,18 @@ const SUPABASE_ANON_KEY = "sb_publishable_oNqDDlxmyryNSqN2_TMbFQ_a_Izys9J";  // 
            payment_reference, coupon_code, items:[{product_id, quantity}] }
    Example (ONLY after checking your SQL): d => ({ p_name:d.customer_name, ... })
    While null, checkout shows "pending" and places nothing. */
-const PLACE_ORDER_BUILDER = null;
+const PLACE_ORDER_BUILDER = (d) => ({
+  p_name: d.customer_name,
+  p_phone: d.phone,
+  p_address: d.address,
+  p_zone_id: d.zone_id,
+  p_instructions: d.instructions || "",
+  p_notes: d.notes || "",
+  p_payment_method: d.payment_method,
+  p_payment_ref: d.payment_reference || "",
+  p_coupon: d.coupon_code || null,
+  p_items: d.items
+});
 
 /* ============ HELPERS ============ */
 const $ = id => document.getElementById(id);
