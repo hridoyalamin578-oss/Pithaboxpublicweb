@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#b4361b">
+<title>Pithabox — বাংলাদেশি পিঠা ও খাবার ডেলিভারি</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--c:#b4361b;--c2:#e8892b;--bg:#fff8f0;--card:#fff;--tx:#2b1d16;--mu:#7a675c;--ok:#1f8a4c;--r:16px;--sh:0 6px 20px rgba(80,40,10,.1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Hind Siliguri","Noto Sans Bengali","Segoe UI",sans-serif;background:var(--bg);color:var(--tx);line-height:1.5}
+img{max-width:100%;display:block}
+button{font:inherit;cursor:pointer;border:0}
+input,select,textarea{font:inherit;width:100%;padding:11px 12px;border:1px solid #e3d3c4;border-radius:10px;background:#fff;color:var(--tx)}
+.wrap{max-width:1150px;margin:0 auto;padding:0 16px}
+.btn{background:linear-gradient(135deg,var(--c),var(--c2));color:#fff;padding:10px 18px;border-radius:999px;font-weight:600}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--c);border:1px solid var(--c)}
+header{position:sticky;top:0;z-index:30;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.hd{display:flex;align-items:center;gap:12px;height:62px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:22px;color:var(--c);text-decoration:none}
+.logo img{height:36px;width:auto}
+nav{display:flex;gap:18px;margin-left:auto}
+nav a{color:var(--tx);text-decoration:none;font-weight:500}
+.ic{position:relative;background:#fff3e6;border-radius:999px;padding:8px 14px;color:var(--c);font-weight:600}
+.badge{position:absolute;top:-6px;right:-4px;background:var(--c);color:#fff;border-radius:999px;font-size:11px;min-width:18px;height:18px;line-height:18px;text-align:center}
+.hero{background:linear-gradient(rgba(60,20,5,.62),rgba(60,20,5,.62)),url("https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=1400&q=70") center/cover,#7a2a12;color:#fff;padding:54px 0 46px;text-align:center}
+.hero h1{font-size:clamp(26px,6vw,44px);line-height:1.25}
+.hero p{margin:10px auto 22px;max-width:560px;opacity:.92}
+.search{display:flex;gap:8px;max-width:520px;margin:auto}
+.search input{border-radius:999px;border:0;padding:13px 18px}
+.notice{background:#fff0d6;border:1px solid #f0c67a;padding:10px 14px;border-radius:10px;margin:14px 0;font-size:14px}
+.notice.err{background:#fde8e5;border-color:#f0a99f}
+section{padding:30px 0}
+h2{font-size:22px;margin-bottom:14px}
+.chips{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.chip{flex:none;background:#fff;border:1px solid #ecd9c6;border-radius:999px;padding:8px 16px;font-weight:500;color:var(--tx)}
+.chip.on{background:var(--c);color:#fff;border-color:var(--c)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;display:flex;flex-direction:column}
+.card .im{aspect-ratio:4/3;background:linear-gradient(135deg,#ffe3c4,#ffc99a);display:flex;align-items:center;justify-content:center;font-size:48px;overflow:hidden}
+.card .im img{width:100%;height:100%;object-fit:cover}
+.card .bd{padding:12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.card h3{font-size:16px}
+.card .ds{font-size:13px;color:var(--mu);flex:1}
+.card .pr{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.price{font-weight:800;color:var(--c);font-size:18px}
+.price s{color:var(--mu);font-size:13px;font-weight:400;margin-right:4px}
+.add{background:var(--c);color:#fff;border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px}
+.add:disabled{background:#bbb}
+.banners{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.bn{border-radius:var(--r);overflow:hidden;position:relative;min-height:150px;background:linear-gradient(135deg,var(--c),var(--c2));color:#fff;display:flex;align-items:flex-end;box-shadow:var(--sh)}
+.bn img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bn div{position:relative;padding:14px;background:linear-gradient(transparent,rgba(0,0,0,.65));width:100%}
+.state{text-align:center;color:var(--mu);padding:30px 10px}
+.spin{width:30px;height:30px;border:3px solid #f0d9c3;border-top-color:var(--c);border-radius:50%;margin:0 auto 8px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+footer{background:#2b1d16;color:#e9d9cc;padding:30px 0;margin-top:20px}
+footer h4{color:#fff;margin-bottom:6px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:none}
+.ov.show{display:block}
+.dr{position:absolute;top:0;right:0;height:100%;width:min(400px,100%);background:#fff;display:flex;flex-direction:column}
+.dr header{box-shadow:none;border-bottom:1px solid #eee;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:static}
+.dr .body{flex:1;overflow:auto;padding:12px 16px}
+.dr .ft{padding:14px 16px;border-top:1px solid #eee}
+.ci{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #f3e8dc}
+.ci .n{flex:1;font-weight:500}
+.q{display:flex;align-items:center;gap:8px}
+.q button{width:28px;height:28px;border-radius:50%;background:#fff3e6;color:var(--c);font-weight:700}
+.row{display:flex;justify-content:space-between;margin:4px 0}
+.row.t{font-weight:800;font-size:18px}
+.md{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:var(--r);width:min(440px,94%);max-height:92vh;overflow:auto;padding:20px}
+.md label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+.tabs{display:flex;gap:8px;margin-bottom:8px}
+.tabs button{flex:1;padding:9px;border-radius:10px;background:#fff3e6;color:var(--c);font-weight:600}
+.tabs button.on{background:var(--c);color:#fff}
+.x{float:right;background:none;font-size:24px;color:var(--mu)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2b1d16;color:#fff;padding:10px 18px;border-radius:999px;z-index:99;display:none;max-width:92%;text-align:center}
+@media(max-width:640px){nav{display:none}.ic{margin-left:auto}.hd{gap:8px}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card h3{font-size:14px}.add{padding:6px 10px;font-size:13px}}
+</style>
+</head>
+<body>
+
+<header><div class="wrap hd">
+  <a class="logo" href="#top" id="logo"><span>🥮</span><span id="brand">Pithabox</span></a>
+  <nav><a href="#top">হোম</a><a href="#menu">মেনু</a><a href="#offers">অফার</a><a href="#contact">যোগাযোগ</a></nav>
+  <button class="ic" id="acctBtn" type="button">👤 লগইন</button>
+  <button class="ic" id="cartBtn" type="button" style="margin-left:0">🛒 কার্ট<span class="badge" id="cartCount">০</span></button>
+</div></header>
+
+<div id="top" class="hero"><div class="wrap">
+  <h1>ঘরের স্বাদে বাংলার পিঠা,<br>এখন আপনার দরজায়</h1>
+  <p>তাজা, সুস্বাদু ও ঐতিহ্যবাহী খাবার — দ্রুত ডেলিভারিতে।</p>
+  <div class="search"><input id="q" type="search" placeholder="খাবার খুঁজুন… (যেমন: ভাপা পিঠা)"></div>
+</div></div>
+
+<div class="wrap" id="notices"></div>
+
+<section id="catSec"><div class="wrap"><h2>ক্যাটাগরি</h2><div class="chips" id="cats"><div class="state"><div class="spin"></div>লোড হচ্ছে…</div></div></div></section>
+
+<section id="menu" style="padding-top:0"><div class="wrap"><h2 id="menuTitle">জনপ্রিয় খাবার</h2><div class="grid" id="prods"><div class="state" style="grid-column:1/-1"><div class="spin"></div>লোড হচ্ছে…</div></div></div></section>
+
+<section id="offers"><div class="wrap"><h2>বিশেষ অফার</h2><div class="banners" id="banners"><div class="state"><div class="spin"></div>লোড হচ্ছে…</div></div></div></section>
+
+<footer id="contact"><div class="wrap fg">
+  <div><h4 id="fBrand">Pithabox</h4><div>বাংলাদেশি পিঠা ও খাবার ডেলিভারি</div></div>
+  <div><h4>যোগাযোগ</h4><div id="fPhone">—</div><div id="fAddr">—</div></div>
+  <div><h4>খোলার সময়</h4><div id="fTime">—</div><div id="fPay"></div></div>
+</div></footer>
+
+<!-- Cart -->
+<div class="ov" id="cartOv"><div class="dr">
+  <header><b>আপনার কার্ট</b><button class="x" id="cartClose" type="button" style="float:none">×</button></header>
+  <div class="body" id="cartBody"></div>
+  <div class="ft" id="cartFt"></div>
+</div></div>
+
+<!-- Auth -->
+<div class="ov" id="authOv"><div class="md">
+  <button class="x" id="authClose" type="button">×</button>
+  <h2 id="authTitle">লগইন</h2>
+  <div class="tabs"><button id="tabIn" class="on" type="button">লগইন</button><button id="tabUp" type="button">সাইন আপ</button></div>
+  <div id="nameBox" style="display:none"><label>পূর্ণ নাম</label><input id="aName" autocomplete="name"></div>
+  <label>ইমেইল</label><input id="aEmail" type="email" autocomplete="email">
+  <label>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input id="aPass" type="password" autocomplete="current-password">
+  <div id="authMsg" class="notice err" style="display:none"></div>
+  <button class="btn" id="authGo" type="button" style="width:100%;margin-top:14px">লগইন করুন</button>
+</div></div>
+
+<!-- Checkout -->
+<div class="ov" id="coOv"><div class="md">
+  <button class="x" id="coClose" type="button">×</button>
+  <h2>চেকআউট</h2>
+  <div class="notice" id="coNote"></div>
+  <label>নাম</label><input id="coName">
+  <label>ফোন</label><input id="coPhone" type="tel" placeholder="01XXXXXXXXX">
+  <label>ঠিকানা</label><textarea id="coAddr" rows="2"></textarea>
+  <label>ডেলিভারি এলাকা</label><select id="coZone"><option value="">এলাকা নির্বাচন করুন</option></select>
+  <label>নির্দেশনা (ঐচ্ছিক)</label><input id="coIns">
+  <label>পেমেন্ট পদ্ধতি</label>
+  <select id="coPay"><option value="cod">ক্যাশ অন ডেলিভারি</option><option value="bkash">বিকাশ</option><option value="nagad">নগদ</option></select>
+  <div id="payBox" style="display:none"><div class="notice" id="payInfo"></div><label>ট্রানজেকশন আইডি</label><input id="coRef"></div>
+  <div id="coSum" style="margin-top:12px"></div>
+  <div id="coMsg" class="notice err" style="display:none"></div>
+  <button class="btn" id="coGo" type="button" style="width:100%;margin-top:12px">অর্ডার নিশ্চিত করুন</button>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ CONFIG — fill these in (anon key only, NEVER service_role) ============ */
+const SUPABASE_URL = "YOUR_SUPABASE_URL";            // e.g. https://xxxx.supabase.co
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";  // public anon key
+
+/* ============ CHECKOUT INTEGRATION — PENDING ============
+   The exact signature of public.place_order(...) is not known, so no parameter
+   names are invented. To enable ordering, set PLACE_ORDER_BUILDER to a function
+   that receives `d` and returns the exact named-args object of your RPC, e.g.:
+     d = { customer_name, phone, address, zone_id, instructions, payment_method,
+           payment_reference, coupon_code, items:[{product_id, quantity}] }
+   Example (ONLY after checking your SQL): d => ({ p_name:d.customer_name, ... })
+   While null, checkout shows "pending" and places nothing. */
+const PLACE_ORDER_BUILDER = null;
+
+/* ============ HELPERS ============ */
+const $ = id => document.getElementById(id);
+const BN = "০১২৩৪৫৬৭৮৯";
+const bn = n => String(n).replace(/\d/g, d => BN[d]);
+const money = n => "৳" + bn(Math.round((Number(n) || 0) * 100) / 100);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pick = (o, keys, fb) => { for (const k of keys) if (o && o[k] !== undefined && o[k] !== null && o[k] !== "") return o[k]; return fb; };
+let toastT;
+function toast(m) { const t = $("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = "none", 2800); }
+function notice(msg, err) { const d = document.createElement("div"); d.className = "notice" + (err ? " err" : ""); d.textContent = msg; $("notices").appendChild(d); }
+
+const configured = !/^YOUR_/.test(SUPABASE_URL) && !/^YOUR_/.test(SUPABASE_ANON_KEY);
+let sb = null;
+if (configured && window.supabase) {
+  try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); } catch (e) { sb = null; }
+}
+
+function imgUrl(v, bucket) {
+  if (!v || typeof v !== "string") return "";
+  if (/^(https?:|data:)/.test(v)) return v;
+  if (!sb) return "";
+  try { return sb.storage.from(bucket).getPublicUrl(v.replace(/^\/+/, "")).data.publicUrl || ""; } catch (e) { return ""; }
+}
+function imgTag(src, emoji) {
+  if (!src) return emoji;
+  return '<img src="' + esc(src) + '" alt="" loading="lazy" onerror="this.parentNode.textContent=\'' + emoji + '\'">';
+}
+
+/* ============ STATE ============ */
+const S = { settings: {}, cats: [], prods: [], banners: [], zones: [], cat: "all", query: "", cart: [], user: null, profile: null };
+try { S.cart = JSON.parse(localStorage.getItem("pithabox_cart") || "[]").filter(i => i && i.id != null); } catch (e) { S.cart = []; }
+function saveCart() { try { localStorage.setItem("pithabox_cart", JSON.stringify(S.cart)); } catch (e) {} }
+
+/* ============ DATA LOADING ============ */
+async function fetchAll(table) {
+  const { data, error } = await sb.from(table).select("*");
+  if (error) throw new Error(table + ": " + error.message);
+  return data || [];
+}
+function parseSettings(rows) {
+  if (!rows.length) return {};
+  const r0 = rows[0];
+  if ("key" in r0 && "value" in r0) { const o = {}; rows.forEach(r => o[r.key] = r.value); return o; }
+  return r0;
+}
+const active = r => r.is_active !== false && r.active !== false && r.is_available !== false && r.available !== false;
+const bySort = (a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0);
+
+async function loadAll() {
+  if (!sb) {
+    const msg = configured ? "Supabase লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ দেখুন।" : "SUPABASE_URL ও SUPABASE_ANON_KEY ফাইলের উপরে বসান।";
+    notice(msg, true);
+    $("cats").innerHTML = $("banners").innerHTML = '<div class="state">ডেটা পাওয়া যায়নি</div>';
+    $("prods").innerHTML = '<div class="state" style="grid-column:1/-1">ডেটা লোড করা যায়নি। কনফিগারেশন সম্পন্ন করুন।</div>';
+    renderSettings(); renderCart(); return;
+  }
+  const names = ["site_settings", "categories", "products", "banners", "delivery_zones"];
+  const res = await Promise.allSettled(names.map(fetchAll));
+  res.forEach((r, i) => { if (r.status === "rejected") notice("লোড ত্রুটি — " + r.reason.message, true); });
+  const v = i => res[i].status === "fulfilled" ? res[i].value : null;
+  S.settings = parseSettings(v(0) || []);
+  S.cats = (v(1) || []).filter(active).sort(bySort);
+  S.prods = (v(2) || []).filter(active).sort(bySort);
+  S.banners = (v(3) || []).filter(active).sort(bySort);
+  S.zones = (v(4) || []).filter(active);
+  if (res[1].status === "rejected") $("cats").innerHTML = '<div class="state">ক্যাটাগরি লোড হয়নি</div>';
+  if (res[2].status === "rejected") $("prods").innerHTML = '<div class="state" style="grid-column:1/-1">খাবার লোড হয়নি। পরে চেষ্টা করুন।</div>';
+  if (res[3].status === "rejected") $("banners").innerHTML = '<div class="state">অফার লোড হয়নি</div>';
+  renderSettings();
+  if (res[1].status === "fulfilled") renderCats();
+  if (res[2].status === "fulfilled") renderProds();
+  if (res[3].status === "fulfilled") renderBanners();
+  if (S.settings.accepting_orders === false || S.settings.accepting_orders === "false") notice("দুঃখিত, এই মুহূর্তে অর্ডার নেওয়া বন্ধ আছে।", true);
+  renderCart();
+}
+
+/* ============ RENDER ============ */
+function renderSettings() {
+  const s = S.settings;
+  const name = pick(s, ["business_name"], "Pithabox");
+  $("brand").textContent = name; $("fBrand").textContent = name;
+  const logo = imgUrl(pick(s, ["logo_url"], ""), "site-assets");
+  if (logo) { const i = new Image(); i.alt = ""; i.onload = () => { $("logo").querySelector("span").replaceWith(i); }; i.src = logo; }
+  $("fPhone").textContent = "📞 " + pick(s, ["contact_phone"], "—");
+  $("fAddr").textContent = "📍 " + pick(s, ["address"], "—");
+  const o = pick(s, ["opening_time"], ""), c = pick(s, ["closing_time"], "");
+  $("fTime").textContent = o && c ? "🕒 " + o + " – " + c : "—";
+  const b = pick(s, ["bkash_number"], ""), n = pick(s, ["nagad_number"], "");
+  $("fPay").textContent = [b ? "বিকাশ: " + b : "", n ? "নগদ: " + n : ""].filter(Boolean).join(" | ");
+}
+function renderCats() {
+  const el = $("cats");
+  if (!S.cats.length) { el.innerHTML = '<div class="state">কোনো ক্যাটাগরি নেই</div>'; return; }
+  el.innerHTML = '<button class="chip' + (S.cat === "all" ? " on" : "") + '" data-c="all" type="button">সব</button>' +
+    S.cats.map(c => '<button class="chip' + (String(S.cat) === String(c.id) ? " on" : "") + '" data-c="' + esc(c.id) + '" type="button">' + esc(pick(c, ["name_bn", "name", "title"], "ক্যাটাগরি")) + '</button>').join("");
+  el.querySelectorAll(".chip").forEach(b => b.onclick = () => { S.cat = b.dataset.c; renderCats(); renderProds(); });
+}
+function renderProds() {
+  const el = $("prods");
+  const q = S.query.trim().toLowerCase();
+  const list = S.prods.filter(p => {
+    if (S.cat !== "all" && String(p.category_id) !== String(S.cat)) return false;
+    if (!q) return true;
+    return (String(pick(p, ["name_bn"], "")) + " " + String(pick(p, ["name", "title"], "")) + " " + String(pick(p, ["description"], ""))).toLowerCase().includes(q);
+  });
+  $("menuTitle").textContent = q ? "অনুসন্ধানের ফলাফল" : (S.cat === "all" ? "জনপ্রিয় খাবার" : "খাবারের তালিকা");
+  if (!list.length) { el.innerHTML = '<div class="state" style="grid-column:1/-1">🍽️ কোনো খাবার পাওয়া যায়নি</div>'; return; }
+  el.innerHTML = list.map(p => {
+    const price = Number(pick(p, ["price", "unit_price"], 0));
+    const old = Number(pick(p, ["old_price", "original_price", "compare_price"], 0));
+    const src = imgUrl(pick(p, ["image_url", "image", "photo_url"], ""), "product-images");
+    return '<div class="card"><div class="im">' + imgTag(src, "🥮") + '</div><div class="bd"><h3>' + esc(pick(p, ["name_bn", "name", "title"], "খাবার")) +
+      '</h3><div class="ds">' + esc(pick(p, ["description"], "")) + '</div><div class="pr"><span class="price">' +
+      (old > price ? "<s>" + money(old) + "</s>" : "") + money(price) + '</span><button class="add" type="button" data-id="' + esc(p.id) + '">+ যোগ করুন</button></div></div></div>';
+  }).join("");
+  el.querySelectorAll(".add").forEach(b => b.onclick = () => addToCart(b.dataset.id));
+}
+function renderBanners() {
+  const el = $("banners");
+  if (!S.banners.length) { el.innerHTML = '<div class="state" style="width:100%">এই মুহূর্তে কোনো অফার নেই</div>'; return; }
+  el.innerHTML = S.banners.map(b => {
+    const src = imgUrl(pick(b, ["image_url", "image"], ""), "site-assets");
+    const link = pick(b, ["link_url", "link"], "");
+    const inner = (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" onerror="this.remove()">' : "") +
+      '<div><b>' + esc(pick(b, ["title", "name"], "")) + '</b><div style="font-size:13px">' + esc(pick(b, ["subtitle", "description"], "")) + '</div></div>';
+    return /^https?:/.test(link) ? '<a class="bn" style="color:#fff;text-decoration:none" href="' + esc(link) + '">' + inner + '</a>' : '<div class="bn">' + inner + '</div>';
+  }).join("");
+}
+
+/* ============ CART ============ */
+function addToCart(id) {
+  const p = S.prods.find(x => String(x.id) === String(id)); if (!p) return;
+  if (S.settings.accepting_orders === false || S.settings.accepting_orders === "false") { toast("এখন অর্ডার বন্ধ আছে"); return; }
+  const it = S.cart.find(i => String(i.id) === String(id));
+  if (it) it.qty++; else S.cart.push({ id: p.id, name: pick(p, ["name_bn", "name", "title"], "খাবার"), price: Number(pick(p, ["price", "unit_price"], 0)), qty: 1 });
+  saveCart(); renderCart(); toast("কার্টে যোগ হয়েছে ✓");
+}
+function changeQty(id, d) {
+  const it = S.cart.find(i => String(i.id) === String(id)); if (!it) return;
+  it.qty += d; if (it.qty <= 0) S.cart = S.cart.filter(i => i !== it);
+  saveCart(); renderCart();
+}
+const subtotal = () => S.cart.reduce((a, i) => a + i.price * i.qty, 0);
+function deliveryCharge(zoneId) {
+  const sub = subtotal(), s = S.settings;
+  const free = Number(pick(s, ["free_delivery_threshold"], 0));
+  if (free > 0 && sub >= free) return 0;
+  const z = S.zones.find(z => String(z.id) === String(zoneId));
+  const zc = z ? pick(z, ["delivery_charge", "charge", "fee", "price"], null) : null;
+  return Number(zc !== null ? zc : pick(s, ["default_delivery_charge"], 0));
+}
+function renderCart() {
+  const n = S.cart.reduce((a, i) => a + i.qty, 0);
+  $("cartCount").textContent = bn(n);
+  const body = $("cartBody"), ft = $("cartFt");
+  if (!S.cart.length) { body.innerHTML = '<div class="state">🛒 আপনার কার্ট খালি</div>'; ft.innerHTML = ""; return; }
+  body.innerHTML = S.cart.map(i => '<div class="ci"><div class="n">' + esc(i.name) + '<div style="font-size:13px;color:var(--mu)">' + money(i.price) + '</div></div><div class="q"><button type="button" data-d="-1" data-id="' + esc(i.id) + '">−</button><b>' + bn(i.qty) + '</b><button type="button" data-d="1" data-id="' + esc(i.id) + '">+</button></div></div>').join("");
+  body.querySelectorAll(".q button").forEach(b => b.onclick = () => changeQty(b.dataset.id, Number(b.dataset.d)));
+  const min = Number(pick(S.settings, ["min_order"], 0));
+  ft.innerHTML = '<div class="row t"><span>সাবটোটাল</span><span>' + money(subtotal()) + '</span></div>' +
+    (min > 0 && subtotal() < min ? '<div class="notice err">ন্যূনতম অর্ডার ' + money(min) + '</div>' : "") +
+    '<button class="btn" id="goCo" type="button" style="width:100%;margin-top:8px">চেকআউট করুন</button>';
+  $("goCo").onclick = openCheckout;
+}
+
+/* ============ AUTH ============ */
+let authMode = "in";
+function setAuthMode(m) {
+  authMode = m;
+  $("tabIn").classList.toggle("on", m === "in"); $("tabUp").classList.toggle("on", m === "up");
+  $("nameBox").style.display = m === "up" ? "block" : "none";
+  $("authTitle").textContent = m === "up" ? "নতুন অ্যাকাউন্ট" : "লগইন";
+  $("authGo").textContent = m === "up" ? "সাইন আপ করুন" : "লগইন করুন";
+  $("authMsg").style.display = "none";
+}
+function authMsg(t, ok) { const m = $("authMsg"); m.textContent = t; m.className = "notice" + (ok ? "" : " err"); m.style.display = "block"; }
+async function doAuth() {
+  if (!sb) { authMsg("Supabase কনফিগার করা হয়নি।"); return; }
+  const email = $("aEmail").value.trim(), password = $("aPass").value;
+  if (!email || password.length < 6) { authMsg("সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।"); return; }
+  $("authGo").disabled = true;
+  try {
+    if (authMode === "up") {
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: $("aName").value.trim() } } });
+      if (error) throw error;
+      if (data.session) { closeOv("authOv"); toast("স্বাগতম!"); }
+      else authMsg("সাইন আপ হয়েছে। প্রয়োজনে ইমেইল যাচাই করে লগইন করুন।", true);
+    } else {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      closeOv("authOv"); toast("লগইন সফল হয়েছে");
+    }
+  } catch (e) { authMsg("ত্রুটি: " + (e.message || "আবার চেষ্টা করুন")); }
+  $("authGo").disabled = false;
+}
+async function onUser(user) {
+  S.user = user; S.profile = null;
+  if (user && sb) {
+    try { const { data } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle(); S.profile = data || null; } catch (e) {}
+  }
+  const nm = S.profile ? pick(S.profile, ["full_name"], "") : "";
+  $("acctBtn").textContent = user ? "👤 " + (nm || "লগআউট") : "👤 লগইন";
+}
+async function onAcct() {
+  if (S.user && sb) { await sb.auth.signOut(); toast("লগআউট হয়েছে"); }
+  else { setAuthMode("in"); openOv("authOv"); }
+}
+
+/* ============ CHECKOUT ============ */
+function openOv(id) { $(id).classList.add("show"); }
+function closeOv(id) { $(id).classList.remove("show"); }
+function coSummary() {
+  const sub = subtotal(), dc = deliveryCharge($("coZone").value);
+  $("coSum").innerHTML = '<div class="row"><span>সাবটোটাল</span><span>' + money(sub) + '</span></div><div class="row"><span>ডেলিভারি (আনুমানিক)</span><span>' + money(dc) + '</span></div><div class="row t"><span>মোট (আনুমানিক)</span><span>' + money(sub + dc) + '</span></div><div style="font-size:12px;color:var(--mu)">চূড়ান্ত মূল্য সার্ভার নির্ধারণ করবে।</div>';
+}
+function payInfo() {
+  const m = $("coPay").value, box = $("payBox");
+  if (m === "cod") { box.style.display = "none"; return; }
+  const num = pick(S.settings, [m === "bkash" ? "bkash_number" : "nagad_number"], "—");
+  $("payInfo").textContent = "এই নম্বরে Send Money করুন: " + num + " — তারপর ট্রানজেকশন আইডি দিন। পেমেন্ট যাচাই না হওয়া পর্যন্ত অর্ডার অনিশ্চিত থাকবে।";
+  box.style.display = "block";
+}
+function openCheckout() {
+  if (!S.cart.length) return;
+  const min = Number(pick(S.settings, ["min_order"], 0));
+  if (min > 0 && subtotal() < min) { toast("ন্যূনতম অর্ডার " + money(min)); return; }
+  if (!S.user) { closeOv("cartOv"); toast("অর্ডারের জন্য আগে লগইন করুন"); setAuthMode("in"); openOv("authOv"); return; }
+  const z = $("coZone");
+  z.innerHTML = '<option value="">এলাকা নির্বাচন করুন</option>' + S.zones.map(x => '<option value="' + esc(x.id) + '">' + esc(pick(x, ["name_bn", "name", "area", "zone_name"], "এলাকা")) + '</option>').join("");
+  if (S.profile) {
+    $("coName").value = $("coName").value || pick(S.profile, ["full_name"], "");
+    $("coPhone").value = $("coPhone").value || pick(S.profile, ["phone"], "");
+    $("coAddr").value = $("coAddr").value || pick(S.profile, ["address"], "");
+  }
+  $("coNote").style.display = PLACE_ORDER_BUILDER ? "none" : "block";
+  $("coNote").textContent = "⚠️ চেকআউট সংযোগ অপেক্ষমান: place_order ফাংশনের প্যারামিটার এখনও কনফিগার করা হয়নি, তাই এখন অর্ডার জমা হবে না।";
+  $("coMsg").style.display = "none";
+  payInfo(); coSummary(); closeOv("cartOv"); openOv("coOv");
+}
+function coErr(t) { const m = $("coMsg"); m.textContent = t; m.style.display = "block"; }
+async function submitOrder() {
+  $("coMsg").style.display = "none";
+  const d = {
+    customer_name: $("coName").value.trim(), phone: $("coPhone").value.trim(), address: $("coAddr").value.trim(),
+    zone_id: $("coZone").value || null, instructions: $("coIns").value.trim(),
+    payment_method: $("coPay").value, payment_reference: $("coRef").value.trim() || null, coupon_code: null,
+    items: S.cart.map(i => ({ product_id: i.id, quantity: i.qty }))
+  };
+  if (!d.customer_name || !/^(\+?88)?01\d{9}$/.test(d.phone) || !d.address) { coErr("নাম, সঠিক মোবাইল নম্বর (01XXXXXXXXX) ও ঠিকানা দিন।"); return; }
+  if (S.zones.length && !d.zone_id) { coErr("ডেলিভারি এলাকা নির্বাচন করুন।"); return; }
+  if (d.payment_method !== "cod" && !d.payment_reference) { coErr("ট্রানজেকশন আইডি দিন।"); return; }
+  if (!sb) { coErr("Supabase কনফিগার করা হয়নি।"); return; }
+  if (typeof PLACE_ORDER_BUILDER !== "function") { coErr("চেকআউট এখনও সংযুক্ত নয় (place_order সিগনেচার অপেক্ষমান)। কোনো অর্ডার জমা হয়নি।"); return; }
+  $("coGo").disabled = true;
+  try {
+    const { data, error } = await sb.rpc("place_order", PLACE_ORDER_BUILDER(d));
+    if (error) throw error;
+    S.cart = []; saveCart(); renderCart(); closeOv("coOv");
+    const row = Array.isArray(data) ? data[0] : data;
+    const num = row && typeof row === "object" ? pick(row, ["order_number", "id"], "") : (row || "");
+    toast("অর্ডার জমা হয়েছে" + (num ? " — " + num : ""));
+  } catch (e) { coErr("অর্ডার ব্যর্থ: " + (e.message || "আবার চেষ্টা করুন")); }
+  $("coGo").disabled = false;
+}
+
+/* ============ EVENTS & INIT ============ */
+$("cartBtn").onclick = () => openOv("cartOv");
+$("cartClose").onclick = () => closeOv("cartOv");
+$("authClose").onclick = () => closeOv("authOv");
+$("coClose").onclick = () => closeOv("coOv");
+["cartOv", "authOv", "coOv"].forEach(id => $(id).addEventListener("click", e => { if (e.target.id === id) closeOv(id); }));
+$("acctBtn").onclick = onAcct;
+$("tabIn").onclick = () => setAuthMode("in");
+$("tabUp").onclick = () => setAuthMode("up");
+$("authGo").onclick = doAuth;
+$("coZone").onchange = coSummary;
+$("coPay").onchange = payInfo;
+$("coGo").onclick = submitOrder;
+$("q").addEventListener("input", e => { S.query = e.target.value; renderProds(); if (S.query) $("menu").scrollIntoView({ behavior: "smooth" }); });
+
+(async function init() {
+  renderCart();
+  if (sb) {
+    try {
+      const { data } = await sb.auth.getSession();
+      await onUser(data.session ? data.session.user : null);
+      sb.auth.onAuthStateChange((ev, session) => { setTimeout(() => onUser(session ? session.user : null), 0); });
+    } catch (e) {}
+  }
+  await loadAll();
+})();
+</script>
+</body>
+</html>
